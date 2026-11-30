@@ -239,8 +239,8 @@ flowchart LR
   `next_call` instead of being silently truncated.
 - **Attachments and images**: attachments are returned as MCP `EmbeddedResource` blobs
   and images as `ImageContent`. Size and count limits apply.
-- **Read-only by construction**: there are no write tools and no calls to mutating
-  Atlassian endpoints.
+- **Read-only by default**: the 43 tools never call mutating Atlassian endpoints. Two
+  Jira write tools exist only with `READ_ONLY_MODE=false` (see [Jira write tools](#jira-write-tools-opt-in)).
 - **Upstream-compatible**: tool names, parameters and defaults match
   [`sooperset/mcp-atlassian`](https://github.com/sooperset/mcp-atlassian) 0.21.1
   (revision `4e2b836`), and a test enforces it.
@@ -286,7 +286,7 @@ the same Atlassian credentials. Hit and miss counts are exported as
 | `CONFLUENCE_API_TOKEN` | — | Confluence API token |
 | `JIRA_PROJECTS_FILTER` | — | Default comma-separated project keys for search and project lists. This is a convenience, not a security boundary |
 | `CONFLUENCE_SPACES_FILTER` | — | Default comma-separated space keys for search. This is a convenience, not a security boundary |
-| `READ_ONLY_MODE` | `true` | Accepted for upstream compatibility. Write tools are not implemented |
+| `READ_ONLY_MODE` | `true` | `false` adds the Jira write tools `jira_add_comment` and `jira_transition_issue` |
 | `ATLASSIAN_MCP_REQUEST_TIMEOUT_SECS` | `60` | Atlassian HTTP timeout |
 | `ATLASSIAN_MCP_RETRY_MAX` | `2` | Retries for 429, 502, 503 and 504 responses |
 | `ATLASSIAN_MCP_MAX_CONCURRENCY` | `4` | Concurrent tool calls per process |
@@ -353,6 +353,16 @@ Clients authenticate with `Authorization: Bearer <token>` or `X-Api-Key: <token>
 | `jira_get_service_desk_for_project` / `..._queues` / `..._queue_issues` | Service Desk (Server/DC-only upstream) |
 | `jira_get_issue_proforma_forms` / `jira_get_proforma_form_details` | ProForma forms (require a cloud id) |
 | `jira_download_attachments` / `jira_get_issue_images` | Attachments and inline images |
+
+### Jira write tools (opt-in)
+
+Registered only with `READ_ONLY_MODE=false`; `JIRA_PROJECTS_FILTER` still applies. Names and
+parameters follow upstream.
+
+| Tool | What it does |
+|---|---|
+| `jira_add_comment` | Adds a plain-text comment (blank lines separate paragraphs) |
+| `jira_transition_issue` | Moves an issue along a transition from `jira_get_transitions`, optionally with a comment |
 
 ### Confluence (14)
 

@@ -13,6 +13,7 @@ pub mod transitions;
 pub mod users;
 pub mod watchers;
 pub mod worklog;
+pub mod write;
 
 use serde_json::{Map, Value, json};
 

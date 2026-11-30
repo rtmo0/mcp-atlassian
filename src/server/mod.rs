@@ -1,5 +1,6 @@
 pub mod confluence;
 pub mod jira;
+pub mod jira_write;
 mod pagination;
 mod params;
 mod render;
@@ -29,7 +30,11 @@ pub struct AtlassianMcpServer {
 
 impl AtlassianMcpServer {
     pub fn new(providers: Providers, metrics: Arc<Metrics>) -> Self {
-        let tool_router = ToolRouter::new() + Self::jira_tools() + Self::confluence_tools();
+        let mut tool_router = ToolRouter::new() + Self::jira_tools() + Self::confluence_tools();
+        // Writing is opt-in: READ_ONLY_MODE=false.
+        if !providers.read_only {
+            tool_router += Self::jira_write_tools();
+        }
         Self {
             providers,
             metrics,
@@ -183,6 +188,7 @@ mod tests {
             max_attachment_bytes: 1024,
             max_attachments_per_call: 1,
             max_total_attachment_bytes: 1024,
+            read_only: true,
         };
         let metrics = Arc::new(Metrics::new("test", false, false).unwrap());
         AtlassianMcpServer::new(providers, metrics)
@@ -261,6 +267,31 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn write_tools_only_without_read_only_mode() {
+        let names = |server: &AtlassianMcpServer| -> Vec<String> {
+            server
+                .tool_router
+                .list_all()
+                .iter()
+                .map(|tool| tool.name.to_string())
+                .collect()
+        };
+        let read_only = test_server();
+        assert!(
+            !names(&read_only)
+                .iter()
+                .any(|name| name == "jira_add_comment")
+        );
+        let mut providers = read_only.providers.clone();
+        providers.read_only = false;
+        let writable = AtlassianMcpServer::new(providers, read_only.metrics.clone());
+        let tools = names(&writable);
+        assert_eq!(tools.len(), 45);
+        assert!(tools.contains(&"jira_add_comment".to_string()));
+        assert!(tools.contains(&"jira_transition_issue".to_string()));
     }
 
     #[test]

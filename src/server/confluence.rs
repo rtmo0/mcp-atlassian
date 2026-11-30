@@ -511,6 +511,7 @@ mod tests {
             max_attachment_bytes: 1024,
             max_attachments_per_call: 1,
             max_total_attachment_bytes: 1024,
+            read_only: true,
         };
         let metrics = Arc::new(Metrics::new("test", false, true).unwrap());
         (AtlassianMcpServer::new(providers, metrics), mock)
@@ -563,6 +564,7 @@ mod tests {
             max_attachment_bytes: 1024,
             max_attachments_per_call: 1,
             max_total_attachment_bytes: 1024,
+            read_only: true,
         };
         let metrics = Arc::new(Metrics::new("test", false, true).unwrap());
         (AtlassianMcpServer::new(providers, metrics), mock)

@@ -534,3 +534,22 @@ pub struct ConfluenceContentIdParams {
     /// Confluence content ID (page or blog post).
     pub content_id: String,
 }
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct JiraAddCommentParams {
+    /// Jira issue key (e.g. 'PROJ-123').
+    pub issue_key: String,
+    /// Comment text. Blank lines separate paragraphs.
+    pub comment: String,
+}
+
+#[derive(Debug, Deserialize, JsonSchema)]
+pub struct JiraTransitionIssueParams {
+    /// Jira issue key (e.g. 'PROJ-123').
+    pub issue_key: String,
+    /// ID of the transition to perform. Use jira_get_transitions to list them.
+    pub transition_id: String,
+    /// Optional comment to add while transitioning.
+    #[serde(default)]
+    pub comment: Option<String>,
+}

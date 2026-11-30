@@ -375,6 +375,8 @@ pub struct Providers {
     pub max_attachment_bytes: usize,
     pub max_attachments_per_call: usize,
     pub max_total_attachment_bytes: usize,
+    /// `READ_ONLY_MODE`: when false, the Jira write tools are registered too.
+    pub read_only: bool,
 }
 
 impl Providers {
@@ -413,6 +415,7 @@ impl Providers {
             max_attachment_bytes: cfg.max_attachment_bytes,
             max_attachments_per_call: cfg.max_attachments_per_call,
             max_total_attachment_bytes: cfg.max_total_attachment_bytes,
+            read_only: cfg.read_only,
         })
     }
 

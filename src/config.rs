@@ -70,7 +70,7 @@ impl Config {
         let read_only = env_bool("READ_ONLY_MODE", true);
         if !read_only {
             warn!(
-                "READ_ONLY_MODE=false is ignored: write tools are not implemented, the server stays read-only"
+                "READ_ONLY_MODE=false: the Jira write tools (jira_add_comment, jira_transition_issue) are enabled"
             );
         }
 
